@@ -82,7 +82,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -96,13 +96,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: orchestrator
       image-placeholder: ih-agent/orchestrator:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -114,7 +114,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -128,13 +128,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: repository-ingestion-agent
       image-placeholder: ih-agent/repository-ingestion-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -146,7 +146,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -160,13 +160,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: static-code-analysis-agent
       image-placeholder: ih-agent/static-code-analysis-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -178,7 +178,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -192,13 +192,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: runtime-behavior-inference-agent
       image-placeholder: ih-agent/runtime-behavior-inference-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -210,7 +210,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -224,13 +224,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: business-semantics-agent
       image-placeholder: ih-agent/business-semantics-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -242,7 +242,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -256,13 +256,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: documentation-synthesis-agent
       image-placeholder: ih-agent/documentation-synthesis-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -274,7 +274,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -288,13 +288,13 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: diagram-generation-agent
       image-placeholder: ih-agent/diagram-generation-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
 
@@ -306,7 +306,7 @@ jobs:
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: "demo01"
+      environment: ${{ inputs.environment }}
 
       skip-tests: true
       python-version: "3.11"
@@ -320,12 +320,12 @@ jobs:
       docker-context: "."
       image-tag: ${{ github.sha }}
 
-      deploy: true
+      deploy: ${{ inputs.deploy }}
       k8s-namespace: "ih-agent"
       k8s-manifests-path: k8s/
       k8s-deployment-name: verification-critic-agent
       image-placeholder: ih-agent/verification-critic-agent:latest
       use-kustomize: true
-      dry-run: false
+      dry-run: ${{ inputs.dry-run }}
 
     secrets: inherit
