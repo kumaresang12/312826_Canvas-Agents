@@ -1,0 +1,283 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+    spec:
+      containers:
+        - name: orchestrator
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/orchestrator:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4100
+          envFrom:
+            - configMapRef:
+                name: ih-agent-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: ih-agent
+spec:
+  selector:
+    app: orchestrator
+  ports:
+    - protocol: TCP
+      port: 4100
+      targetPort: 4100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: repository-ingestion-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: repository-ingestion-agent
+  template:
+    metadata:
+      labels:
+        app: repository-ingestion-agent
+    spec:
+      containers:
+        - name: repository-ingestion-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/repository-ingestion-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4201
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: repository-ingestion-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: repository-ingestion-agent
+  ports:
+    - protocol: TCP
+      port: 4201
+      targetPort: 4201
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: static-code-analysis-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: static-code-analysis-agent
+  template:
+    metadata:
+      labels:
+        app: static-code-analysis-agent
+    spec:
+      containers:
+        - name: static-code-analysis-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/static-code-analysis-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4202
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: static-code-analysis-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: static-code-analysis-agent
+  ports:
+    - protocol: TCP
+      port: 4202
+      targetPort: 4202
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: runtime-behavior-inference-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: runtime-behavior-inference-agent
+  template:
+    metadata:
+      labels:
+        app: runtime-behavior-inference-agent
+    spec:
+      containers:
+        - name: runtime-behavior-inference-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/runtime-behavior-inference-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4203
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: runtime-behavior-inference-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: runtime-behavior-inference-agent
+  ports:
+    - protocol: TCP
+      port: 4203
+      targetPort: 4203
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-semantics-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: business-semantics-agent
+  template:
+    metadata:
+      labels:
+        app: business-semantics-agent
+    spec:
+      containers:
+        - name: business-semantics-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/business-semantics-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4204
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: business-semantics-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: business-semantics-agent
+  ports:
+    - protocol: TCP
+      port: 4204
+      targetPort: 4204
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: documentation-synthesis-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: documentation-synthesis-agent
+  template:
+    metadata:
+      labels:
+        app: documentation-synthesis-agent
+    spec:
+      containers:
+        - name: documentation-synthesis-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/documentation-synthesis-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4205
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: documentation-synthesis-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: documentation-synthesis-agent
+  ports:
+    - protocol: TCP
+      port: 4205
+      targetPort: 4205
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: diagram-generation-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: diagram-generation-agent
+  template:
+    metadata:
+      labels:
+        app: diagram-generation-agent
+    spec:
+      containers:
+        - name: diagram-generation-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/diagram-generation-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4206
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: diagram-generation-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: diagram-generation-agent
+  ports:
+    - protocol: TCP
+      port: 4206
+      targetPort: 4206
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verification-critic-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: verification-critic-agent
+  template:
+    metadata:
+      labels:
+        app: verification-critic-agent
+    spec:
+      containers:
+        - name: verification-critic-agent
+          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/verification-critic-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4207
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: verification-critic-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: verification-critic-agent
+  ports:
+    - protocol: TCP
+      port: 4207
+      targetPort: 4207

@@ -1,0 +1,12 @@
+{
+  "name": "a2a-understanding-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A2A multi-agent source-code understanding and documentation pipeline",
+  "scripts": {
+    "build": "npm run build --prefix orchestrator && npm run build --prefix agents/forward/canonical-rebuild-spec-agent && npm run build --prefix agents/repository-ingestion-agent && npm run build --prefix agents/static-code-analysis-agent && npm run build --prefix agents/runtime-behavior-inference-agent && npm run build --prefix agents/business-semantics-agent && npm run build --prefix agents/documentation-synthesis-agent && npm run build --prefix agents/diagram-generation-agent && npm run build --prefix agents/verification-critic-agent",
+    "dev:orchestrator": "npm run dev --prefix orchestrator",
+    "dev:agents": "npm run dev --prefix agents/repository-ingestion-agent",
+    "dev": "echo 'Run each service in separate terminals using README instructions'"
+  }
+}

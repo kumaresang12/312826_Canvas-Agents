@@ -1,0 +1,158 @@
+{
+  "mode": "forward",
+  "targetStack": "react + node",
+  "targetStyle": "starter-enterprise",
+  "userIntent": "Regenerate starter codebase from RE run 7d1e380d bundle",
+  "reverseEngineeringBundle": {
+    "businessSemantics": {
+      "systemPurpose": "This software provides a community platform where users can ask and answer questions, publish and read blog posts, and engage with content through comments and analytics.",
+      "primaryDomain": "Community Knowledge Management",
+      "businessCapabilities": [
+        "Manage user authentication and authorization",
+        "Ask and browse questions",
+        "Provide and browse answers",
+        "Create and publish blog posts",
+        "Manage blog drafts and revisions",
+        "Browse and filter content by tags and topics",
+        "Track and display analytics",
+        "Manage user profiles and avatars",
+        "Moderate and approve content",
+        "Manage notifications and user engagement",
+        "Search across community content"
+      ],
+      "llmRefinedCapabilities": [
+        "Register and log in",
+        "Ask questions and write answers with voting and accepted answers",
+        "Create, edit, publish and unpublish blog posts with likes and comments",
+        "Browse tags, topics, and search content",
+        "Manage profile, preferences, and notifications",
+        "Moderation queue and admin user/tag management",
+        "Analytics summary for moderators and admins"
+      ],
+      "actorMapping": [
+        {
+          "actor": "Guest user",
+          "capabilities": ["Browse questions", "Browse answers", "Browse blog posts", "Search content", "Log in", "Register account"],
+          "confidence": "high",
+          "evidence": []
+        },
+        {
+          "actor": "Authenticated user",
+          "capabilities": ["Ask question", "Write answer", "Create blog post", "Maintain profile", "View notifications"],
+          "confidence": "high",
+          "evidence": []
+        },
+        {
+          "actor": "Moderator",
+          "capabilities": ["Review moderation queue", "Approve content", "Reject flagged items"],
+          "confidence": "high",
+          "evidence": []
+        },
+        {
+          "actor": "Admin",
+          "capabilities": ["View analytics dashboard", "Manage users", "Manage tags", "Full moderation access"],
+          "confidence": "high",
+          "evidence": []
+        }
+      ],
+      "businessRuleInterpretations": [
+        "Certain routes are restricted to authenticated users",
+        "Blog posts follow draft-to-published lifecycle",
+        "Moderation operations are role-protected",
+        "Notifications support read/unread state",
+        "Users can vote on questions and answers",
+        "Question authors can accept an answer"
+      ]
+    },
+    "staticAnalysis": {
+      "entityCandidates": [
+        "User",
+        "BlogPost",
+        "Question",
+        "Answer",
+        "Comment",
+        "Tag",
+        "Topic",
+        "Notification",
+        "Profile",
+        "Preference",
+        "ModerationReport",
+        "Vote",
+        "Report",
+        "AnalyticsSummary"
+      ],
+      "apiCatalog": [
+        {"method": "GET", "path": "/analytics/summary", "source": "analytics.routes.ts"},
+        {"method": "GET", "path": "/questions/:questionId/answers", "source": "answer.routes.ts"},
+        {"method": "GET", "path": "/answers/:id", "source": "answer.routes.ts"},
+        {"method": "POST", "path": "/questions/:questionId/answers", "source": "answer.routes.ts"},
+        {"method": "PATCH", "path": "/answers/:id", "source": "answer.routes.ts"},
+        {"method": "DELETE", "path": "/answers/:id", "source": "answer.routes.ts"},
+        {"method": "POST", "path": "/auth/register", "source": "auth.routes.ts"},
+        {"method": "POST", "path": "/auth/login", "source": "auth.routes.ts"},
+        {"method": "POST", "path": "/auth/forgot-password", "source": "auth.routes.ts"},
+        {"method": "GET", "path": "/auth/me", "source": "auth.routes.ts"},
+        {"method": "GET", "path": "/admin/users", "source": "auth.routes.ts"},
+        {"method": "PATCH", "path": "/admin/users/:id/role", "source": "auth.routes.ts"},
+        {"method": "PATCH", "path": "/admin/users/:id/status", "source": "auth.routes.ts"},
+        {"method": "POST", "path": "/blogs/:blogId/like", "source": "blog-like.routes.ts"},
+        {"method": "GET", "path": "/blogs", "source": "blog.routes.ts"},
+        {"method": "GET", "path": "/blogs/:id", "source": "blog.routes.ts"},
+        {"method": "POST", "path": "/blogs", "source": "blog.routes.ts"},
+        {"method": "PATCH", "path": "/blogs/:id", "source": "blog.routes.ts"},
+        {"method": "DELETE", "path": "/blogs/:id", "source": "blog.routes.ts"},
+        {"method": "POST", "path": "/blogs/:id/publish", "source": "blog.routes.ts"},
+        {"method": "POST", "path": "/blogs/:id/unpublish", "source": "blog.routes.ts"},
+        {"method": "GET", "path": "/my-content/blogs", "source": "blog.routes.ts"},
+        {"method": "GET", "path": "/questions/:questionId/comments", "source": "comment.routes.ts"},
+        {"method": "POST", "path": "/blogs/:blogId/comments", "source": "comment.routes.ts"},
+        {"method": "GET", "path": "/home", "source": "discovery.routes.ts"},
+        {"method": "GET", "path": "/topics", "source": "discovery.routes.ts"},
+        {"method": "GET", "path": "/search", "source": "discovery.routes.ts"},
+        {"method": "GET", "path": "/moderation/queue", "source": "moderation.routes.ts"},
+        {"method": "PATCH", "path": "/moderation/reports/:id/status", "source": "moderation.routes.ts"},
+        {"method": "GET", "path": "/notifications", "source": "notification.routes.ts"},
+        {"method": "PATCH", "path": "/notifications/:id/read", "source": "notification.routes.ts"},
+        {"method": "GET", "path": "/profile/me", "source": "profile.routes.ts"},
+        {"method": "GET", "path": "/questions", "source": "question.routes.ts"},
+        {"method": "GET", "path": "/questions/:id", "source": "question.routes.ts"},
+        {"method": "POST", "path": "/questions", "source": "question.routes.ts"},
+        {"method": "PATCH", "path": "/questions/:id", "source": "question.routes.ts"},
+        {"method": "DELETE", "path": "/questions/:id", "source": "question.routes.ts"},
+        {"method": "POST", "path": "/questions/:questionId/answers/:answerId/accept", "source": "question.routes.ts"},
+        {"method": "POST", "path": "/questions/:questionId/vote", "source": "vote.routes.ts"},
+        {"method": "POST", "path": "/answers/:answerId/vote", "source": "vote.routes.ts"},
+        {"method": "GET", "path": "/tags", "source": "tag.routes.ts"},
+        {"method": "POST", "path": "/admin/tags", "source": "tag.routes.ts"}
+      ]
+    },
+    "runtimeInference": {
+      "technicalSequenceFlows": [
+        {
+          "name": "User registration and login",
+          "steps": ["Submit credentials", "Validate", "Issue JWT", "Load profile"],
+          "confidence": "high"
+        },
+        {
+          "name": "Ask question and receive answers",
+          "steps": ["Create question", "List answers", "Post answer", "Vote", "Accept answer"],
+          "confidence": "high"
+        },
+        {
+          "name": "Blog authoring lifecycle",
+          "steps": ["Create draft", "Edit", "Publish or unpublish", "Like and comment"],
+          "confidence": "high"
+        },
+        {
+          "name": "Moderation workflow",
+          "steps": ["Open queue", "Review report", "Approve or reject", "Update status"],
+          "confidence": "medium"
+        }
+      ]
+    },
+    "ingestion": {
+      "systemOverview": "Angular frontend calling Express+Prisma REST API for community Q&A, blogs, moderation, and analytics.",
+      "primaryDomain": "Community Knowledge Management"
+    }
+  }
+}

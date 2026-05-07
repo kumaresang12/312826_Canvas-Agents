@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "rootDir": "/app",
+    "outDir": "/app/agents/verification-critic-agent/dist",
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "/app/agents/verification-critic-agent/src/**/*.ts",
+    "/app/shared/**/*.ts"
+  ]
+}

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ih-agent-config
+  namespace: ih-agent
+data:
+  ORCHESTRATOR_PORT: "4100"
+  REPOSITORY_INGESTION_URL: "http://repository-ingestion-agent:4201"
+  STATIC_CODE_ANALYSIS_URL: "http://static-code-analysis-agent:4202"
+  RUNTIME_BEHAVIOR_INFERENCE_URL: "http://runtime-behavior-inference-agent:4203"
+  BUSINESS_SEMANTICS_URL: "http://business-semantics-agent:4204"
+  DOCUMENTATION_SYNTHESIS_URL: "http://documentation-synthesis-agent:4205"
+  DIAGRAM_GENERATION_URL: "http://diagram-generation-agent:4206"
+  VERIFICATION_CRITIC_URL: "http://verification-critic-agent:4207"
