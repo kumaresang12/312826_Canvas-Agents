@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: orchestrator
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/orchestrator:latest
+          image: ih-agent/orchestrator:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4100
@@ -54,7 +54,7 @@ spec:
     spec:
       containers:
         - name: repository-ingestion-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/repository-ingestion-agent:latest
+          image: ih-agent/repository-ingestion-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4201
@@ -124,7 +124,7 @@ spec:
     spec:
       containers:
         - name: runtime-behavior-inference-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/runtime-behavior-inference-agent:latest
+          image: ih-agent/runtime-behavior-inference-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4203
@@ -159,7 +159,7 @@ spec:
     spec:
       containers:
         - name: business-semantics-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/business-semantics-agent:latest
+          image: ih-agent/business-semantics-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4204
@@ -194,7 +194,7 @@ spec:
     spec:
       containers:
         - name: documentation-synthesis-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/documentation-synthesis-agent:latest
+          image: ih-agent/documentation-synthesis-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4205
@@ -229,7 +229,7 @@ spec:
     spec:
       containers:
         - name: diagram-generation-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/diagram-generation-agent:latest
+          image: ih-agent/diagram-generation-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4206
@@ -264,7 +264,7 @@ spec:
     spec:
       containers:
         - name: verification-critic-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/verification-critic-agent:latest
+          image: ih-agent/verification-critic-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4207
