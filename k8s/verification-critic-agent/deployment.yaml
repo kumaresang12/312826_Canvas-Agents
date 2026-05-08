@@ -1,0 +1,35 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verification-critic-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: verification-critic-agent
+  template:
+    metadata:
+      labels:
+        app: verification-critic-agent
+    spec:
+      containers:
+        - name: verification-critic-agent
+          image: ih-agent/verification-critic-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4207
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: verification-critic-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: verification-critic-agent
+  ports:
+    - protocol: TCP
+      port: 4207
+      targetPort: 4207

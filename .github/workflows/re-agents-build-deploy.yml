@@ -1,24 +1,36 @@
 # =============================================================================
 # GitHub Actions Workflow for Reverse Engineering Agents
 # =============================================================================
-# Builds and deploys the Orchestrator + 7 Reverse Engineering Agents
-# to ECR and EKS using the centralized reusable workflow.
+# Strategy:
+#   PHASE 1 — All 7 AGENT builds run in PARALLEL (deploy: false)
+#              Orchestrator is excluded from phase 1 — built+deployed last
+#   PHASE 2 — Deploys run SEQUENTIALLY via needs: chain
+#              Each job uses its own k8s/<service>/ subfolder so kustomize
+#              only applies ONE deployment manifest — no other service gets
+#              reset to :latest placeholder
+#              Orchestrator deploys LAST after all agents are done
 #
-# Reusable workflow handles:
-#   - AWS OIDC authentication
-#   - Node.js build
-#   - Docker build & ECR push
-#   - Kubernetes deployment via kustomize
+# Note: Since py-k8s-build-deploy.yml has no skip-build param, deploy jobs
+#       will rebuild the image (same SHA tag → ECR overwrites with identical
+#       layer, harmless). If skip-build is added to the reusable workflow
+#       in the future, set it in phase 2 to eliminate the redundant builds.
 #
-# Components deployed:
-#   - orchestrator
-#   - repository-ingestion-agent
-#   - static-code-analysis-agent
-#   - runtime-behavior-inference-agent
-#   - business-semantics-agent
-#   - documentation-synthesis-agent
-#   - diagram-generation-agent
-#   - verification-critic-agent
+# K8s folder structure (already in repo):
+#   k8s/
+#   ├── business-semantics-agent/
+#   │   ├── deployment.yaml
+#   │   └── kustomization.yaml
+#   ├── diagram-generation-agent/
+#   ├── documentation-synthesis-agent/
+#   ├── orchestrator/
+#   ├── repository-ingestion-agent/
+#   ├── runtime-behavior-inference-agent/
+#   ├── static-code-analysis-agent/
+#   ├── verification-critic-agent/
+#   ├── k8s-agents-deployment.yaml   ← shared, not used per-service
+#   ├── k8s-configmap.yaml           ← shared
+#   ├── k8s-ingress.yaml             ← shared
+#   └── kustomization.yaml           ← root, not used per-service
 # =============================================================================
 name: RE Agents Build and Deploy
 run-name: RE Agents Build and Deploy | env=${{ github.event.inputs.environment || 'demo01' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
@@ -28,7 +40,6 @@ on:
     branches:
       - main
       - dev
-      - feat/RIAI-0000-reverse-eng-agent-code
     paths:
       - "agents/**"
       - "orchestrator/**"
@@ -51,7 +62,7 @@ on:
           - uat01
           - perf01
           - demo02
-        default: "demo02"
+        default: "demo01"
 
       deploy:
         description: "Deploy to Kubernetes after build"
@@ -65,274 +76,414 @@ on:
         type: boolean
         default: false
 
-# =============================================================================
-# Required Permissions for GITHUB_TOKEN
-# =============================================================================
 permissions:
   contents: write
   id-token: write
   actions: read
 
 jobs:
-  # ============================================================
-  # JOB: ORCHESTRATOR
-  # ============================================================
-  build-orchestrator:
-    name: Orchestrator
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
-    with:
-      working-directory: "."
-      environment: ${{ inputs.environment }}
+  # ===========================================================================
+  # PHASE 1 — PARALLEL BUILDS (all 7 agents, orchestrator excluded)
+  # deploy: false → ECR push only, no EKS interaction
+  # ===========================================================================
 
-      skip-tests: true
-      python-version: "3.11"
-      install-method: requirements
-      requirements-file: requirements.txt
-      lint-paths: "."
-      coverage-threshold: "0"
-
-      ecr-repository: "ih-agent/orchestrator"
-      dockerfile: orchestrator/Dockerfile
-      docker-context: "."
-      image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
-      k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
-      k8s-deployment-name: orchestrator
-      image-placeholder: ih-agent/orchestrator:latest
-      use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
-    secrets: inherit
-
-  # ============================================================
-  # JOB: REPOSITORY INGESTION AGENT
-  # ============================================================
   build-repository-ingestion-agent:
-    name: Repository Ingestion Agent
-    needs: [build-orchestrator]
+    name: "[Build] Repository Ingestion Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/repository-ingestion-agent"
       dockerfile: agents/repository-ingestion-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/repository-ingestion-agent/
       k8s-deployment-name: repository-ingestion-agent
       image-placeholder: ih-agent/repository-ingestion-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
+      dry-run: false
     secrets: inherit
 
-  # ============================================================
-  # JOB: STATIC CODE ANALYSIS AGENT
-  # ============================================================
   build-static-code-analysis-agent:
-    name: Static Code Analysis Agent
-    needs: [build-repository-ingestion-agent]
+    name: "[Build] Static Code Analysis Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/static-code-analysis-agent"
       dockerfile: agents/static-code-analysis-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/static-code-analysis-agent/
       k8s-deployment-name: static-code-analysis-agent
       image-placeholder: ih-agent/static-code-analysis-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
+      dry-run: false
     secrets: inherit
 
-  # ============================================================
-  # JOB: RUNTIME BEHAVIOR INFERENCE AGENT
-  # ============================================================
   build-runtime-behavior-inference-agent:
-    name: Runtime Behavior Inference Agent
-    needs: [build-static-code-analysis-agent]
+    name: "[Build] Runtime Behavior Inference Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/runtime-behavior-inference-agent"
       dockerfile: agents/runtime-behavior-inference-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/runtime-behavior-inference-agent/
       k8s-deployment-name: runtime-behavior-inference-agent
       image-placeholder: ih-agent/runtime-behavior-inference-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
+      dry-run: false
     secrets: inherit
 
-  # ============================================================
-  # JOB: BUSINESS SEMANTICS AGENT
-  # ============================================================
   build-business-semantics-agent:
-    name: Business Semantics Agent
-    needs: [build-runtime-behavior-inference-agent]
+    name: "[Build] Business Semantics Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/business-semantics-agent"
       dockerfile: agents/business-semantics-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/business-semantics-agent/
       k8s-deployment-name: business-semantics-agent
       image-placeholder: ih-agent/business-semantics-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
+      dry-run: false
     secrets: inherit
 
-  # ============================================================
-  # JOB: DOCUMENTATION SYNTHESIS AGENT
-  # ============================================================
   build-documentation-synthesis-agent:
-    name: Documentation Synthesis Agent
-    needs: [build-business-semantics-agent]
+    name: "[Build] Documentation Synthesis Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/documentation-synthesis-agent"
       dockerfile: agents/documentation-synthesis-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/documentation-synthesis-agent/
       k8s-deployment-name: documentation-synthesis-agent
       image-placeholder: ih-agent/documentation-synthesis-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
+      dry-run: false
     secrets: inherit
 
-  # ============================================================
-  # JOB: DIAGRAM GENERATION AGENT
-  # ============================================================
   build-diagram-generation-agent:
-    name: Diagram Generation Agent
-    needs: [build-documentation-synthesis-agent]
+    name: "[Build] Diagram Generation Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/diagram-generation-agent"
       dockerfile: agents/diagram-generation-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/diagram-generation-agent/
       k8s-deployment-name: diagram-generation-agent
       image-placeholder: ih-agent/diagram-generation-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
-
+      dry-run: false
     secrets: inherit
 
-  # ============================================================
-  # JOB: VERIFICATION CRITIC AGENT
-  # ============================================================
   build-verification-critic-agent:
-    name: Verification Critic Agent
-    needs: [build-diagram-generation-agent]
+    name: "[Build] Verification Critic Agent"
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
-      environment: ${{ inputs.environment }}
-
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
       skip-tests: true
       python-version: "3.11"
       install-method: requirements
       requirements-file: requirements.txt
       lint-paths: "."
       coverage-threshold: "0"
-
       ecr-repository: "ih-agent/verification-critic-agent"
       dockerfile: agents/verification-critic-agent/Dockerfile
       docker-context: "."
       image-tag: ${{ github.sha }}
-
-      deploy: ${{ inputs.deploy }}
+      deploy: false
       k8s-namespace: "ih-agent"
-      k8s-manifests-path: k8s/
+      k8s-manifests-path: k8s/verification-critic-agent/
       k8s-deployment-name: verification-critic-agent
       image-placeholder: ih-agent/verification-critic-agent:latest
       use-kustomize: true
-      dry-run: ${{ inputs.dry-run }}
+      dry-run: false
+    secrets: inherit
 
+  # ===========================================================================
+  # PHASE 2 — SEQUENTIAL DEPLOYS
+  # Waits for ALL phase 1 builds before starting.
+  # Each job: rebuild (same SHA → ECR no-op) + deploy its own k8s subfolder.
+  # Orchestrator deploys LAST after all agents are healthy.
+  # ===========================================================================
+
+  deploy-repository-ingestion-agent:
+    name: "[Deploy] Repository Ingestion Agent"
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/repository-ingestion-agent"
+      dockerfile: agents/repository-ingestion-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/repository-ingestion-agent/
+      k8s-deployment-name: repository-ingestion-agent
+      image-placeholder: ih-agent/repository-ingestion-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  deploy-static-code-analysis-agent:
+    name: "[Deploy] Static Code Analysis Agent"
+    needs: [deploy-repository-ingestion-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/static-code-analysis-agent"
+      dockerfile: agents/static-code-analysis-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/static-code-analysis-agent/
+      k8s-deployment-name: static-code-analysis-agent
+      image-placeholder: ih-agent/static-code-analysis-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  deploy-runtime-behavior-inference-agent:
+    name: "[Deploy] Runtime Behavior Inference Agent"
+    needs: [deploy-static-code-analysis-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/runtime-behavior-inference-agent"
+      dockerfile: agents/runtime-behavior-inference-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/runtime-behavior-inference-agent/
+      k8s-deployment-name: runtime-behavior-inference-agent
+      image-placeholder: ih-agent/runtime-behavior-inference-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  deploy-business-semantics-agent:
+    name: "[Deploy] Business Semantics Agent"
+    needs: [deploy-runtime-behavior-inference-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/business-semantics-agent"
+      dockerfile: agents/business-semantics-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/business-semantics-agent/
+      k8s-deployment-name: business-semantics-agent
+      image-placeholder: ih-agent/business-semantics-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  deploy-documentation-synthesis-agent:
+    name: "[Deploy] Documentation Synthesis Agent"
+    needs: [deploy-business-semantics-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/documentation-synthesis-agent"
+      dockerfile: agents/documentation-synthesis-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/documentation-synthesis-agent/
+      k8s-deployment-name: documentation-synthesis-agent
+      image-placeholder: ih-agent/documentation-synthesis-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  deploy-diagram-generation-agent:
+    name: "[Deploy] Diagram Generation Agent"
+    needs: [deploy-documentation-synthesis-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/diagram-generation-agent"
+      dockerfile: agents/diagram-generation-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/diagram-generation-agent/
+      k8s-deployment-name: diagram-generation-agent
+      image-placeholder: ih-agent/diagram-generation-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  deploy-verification-critic-agent:
+    name: "[Deploy] Verification Critic Agent"
+    needs: [deploy-diagram-generation-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/verification-critic-agent"
+      dockerfile: agents/verification-critic-agent/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/verification-critic-agent/
+      k8s-deployment-name: verification-critic-agent
+      image-placeholder: ih-agent/verification-critic-agent:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
+    secrets: inherit
+
+  # ── ORCHESTRATOR LAST ──────────────────────────────────────────────────────
+  # Deployed after all 7 agents are healthy so it starts up with
+  # all agent endpoints already available
+  # ──────────────────────────────────────────────────────────────────────────
+  deploy-orchestrator:
+    name: "[Deploy] Orchestrator (last)"
+    needs: [deploy-verification-critic-agent]
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    with:
+      working-directory: "."
+      environment: ${{ github.event.inputs.environment || 'demo01' }}
+      skip-tests: true
+      python-version: "3.11"
+      install-method: requirements
+      requirements-file: requirements.txt
+      lint-paths: "."
+      coverage-threshold: "0"
+      ecr-repository: "ih-agent/orchestrator"
+      dockerfile: orchestrator/Dockerfile
+      docker-context: "."
+      image-tag: ${{ github.sha }}
+      deploy: ${{ github.event_name == 'push' || github.event.inputs.deploy == 'true' }}
+      k8s-namespace: "ih-agent"
+      k8s-manifests-path: k8s/orchestrator/
+      k8s-deployment-name: orchestrator
+      image-placeholder: ih-agent/orchestrator:latest
+      use-kustomize: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run == 'true' }}
     secrets: inherit

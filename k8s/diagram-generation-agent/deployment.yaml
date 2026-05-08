@@ -1,0 +1,35 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: diagram-generation-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: diagram-generation-agent
+  template:
+    metadata:
+      labels:
+        app: diagram-generation-agent
+    spec:
+      containers:
+        - name: diagram-generation-agent
+          image: ih-agent/diagram-generation-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4206
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: diagram-generation-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: diagram-generation-agent
+  ports:
+    - protocol: TCP
+      port: 4206
+      targetPort: 4206

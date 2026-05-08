@@ -1,0 +1,38 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+    spec:
+      containers:
+        - name: orchestrator
+          image: ih-agent/orchestrator:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4100
+          envFrom:
+            - configMapRef:
+                name: ih-agent-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: ih-agent
+spec:
+  selector:
+    app: orchestrator
+  ports:
+    - protocol: TCP
+      port: 4100
+      targetPort: 4100

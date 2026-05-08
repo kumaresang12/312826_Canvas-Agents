@@ -1,0 +1,35 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: static-code-analysis-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: static-code-analysis-agent
+  template:
+    metadata:
+      labels:
+        app: static-code-analysis-agent
+    spec:
+      containers:
+        - name: static-code-analysis-agent
+          image: ih-agent/static-code-analysis-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4202
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: static-code-analysis-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: static-code-analysis-agent
+  ports:
+    - protocol: TCP
+      port: 4202
+      targetPort: 4202

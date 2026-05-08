@@ -1,0 +1,35 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: repository-ingestion-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: repository-ingestion-agent
+  template:
+    metadata:
+      labels:
+        app: repository-ingestion-agent
+    spec:
+      containers:
+        - name: repository-ingestion-agent
+          image: ih-agent/repository-ingestion-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4201
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: repository-ingestion-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: repository-ingestion-agent
+  ports:
+    - protocol: TCP
+      port: 4201
+      targetPort: 4201

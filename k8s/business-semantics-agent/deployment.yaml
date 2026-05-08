@@ -1,0 +1,35 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-semantics-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: business-semantics-agent
+  template:
+    metadata:
+      labels:
+        app: business-semantics-agent
+    spec:
+      containers:
+        - name: business-semantics-agent
+          image: ih-agent/business-semantics-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4204
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: business-semantics-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: business-semantics-agent
+  ports:
+    - protocol: TCP
+      port: 4204
+      targetPort: 4204

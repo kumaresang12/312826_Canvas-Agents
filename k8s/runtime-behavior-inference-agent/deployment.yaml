@@ -1,0 +1,35 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: runtime-behavior-inference-agent
+  namespace: ih-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: runtime-behavior-inference-agent
+  template:
+    metadata:
+      labels:
+        app: runtime-behavior-inference-agent
+    spec:
+      containers:
+        - name: runtime-behavior-inference-agent
+          image: ih-agent/runtime-behavior-inference-agent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4203
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: runtime-behavior-inference-agent
+  namespace: ih-agent
+spec:
+  selector:
+    app: runtime-behavior-inference-agent
+  ports:
+    - protocol: TCP
+      port: 4203
+      targetPort: 4203
