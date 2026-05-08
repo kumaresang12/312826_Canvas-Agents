@@ -111,6 +111,7 @@ jobs:
   # ============================================================
   build-repository-ingestion-agent:
     name: Repository Ingestion Agent
+    needs: [build-orchestrator]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -143,6 +144,7 @@ jobs:
   # ============================================================
   build-static-code-analysis-agent:
     name: Static Code Analysis Agent
+    needs: [build-repository-ingestion-agent]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -175,6 +177,7 @@ jobs:
   # ============================================================
   build-runtime-behavior-inference-agent:
     name: Runtime Behavior Inference Agent
+    needs: [build-static-code-analysis-agent]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -207,6 +210,7 @@ jobs:
   # ============================================================
   build-business-semantics-agent:
     name: Business Semantics Agent
+    needs: [build-runtime-behavior-inference-agent]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -239,6 +243,7 @@ jobs:
   # ============================================================
   build-documentation-synthesis-agent:
     name: Documentation Synthesis Agent
+    needs: [build-business-semantics-agent]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -271,6 +276,7 @@ jobs:
   # ============================================================
   build-diagram-generation-agent:
     name: Diagram Generation Agent
+    needs: [build-documentation-synthesis-agent]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -303,6 +309,7 @@ jobs:
   # ============================================================
   build-verification-critic-agent:
     name: Verification Critic Agent
+    needs: [build-diagram-generation-agent]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
