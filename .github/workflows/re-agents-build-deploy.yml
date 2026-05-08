@@ -36,17 +36,17 @@ name: RE Agents Build and Deploy
 run-name: RE Agents Build and Deploy | env=${{ github.event.inputs.environment || 'demo01' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
 
 on:
-  push:
-    branches:
-      - main
-      - dev
-    paths:
-      - "agents/**"
-      - "orchestrator/**"
-      - "shared/**"
-      - "k8s/**"
-      - "!**.md"
-      - "!docs/**"
+  # push:
+  #   branches:
+  #     - main
+  #     - dev
+  #   paths:
+  #     - "agents/**"
+  #     - "orchestrator/**"
+  #     - "shared/**"
+  #     - "k8s/**"
+  #     - "!**.md"
+  #     - "!docs/**"
 
   workflow_dispatch:
     inputs:
