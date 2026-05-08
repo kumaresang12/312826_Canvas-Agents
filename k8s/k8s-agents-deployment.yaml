@@ -89,7 +89,7 @@ spec:
     spec:
       containers:
         - name: static-code-analysis-agent
-          image: 952787156724.dkr.ecr.us-east-1.amazonaws.com/ih-agent/static-code-analysis-agent:latest
+          image: ih-agent/static-code-analysis-agent:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 4202
