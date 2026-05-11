@@ -103,7 +103,9 @@ export const warmupA2AModel = async (): Promise<void> => {
 export const invokeA2AModel = async (
   systemPrompt: string,
   userPrompt: string,
-  maxTokens = 4096
+  maxTokens = 4096,
+  /** Sampling temperature. Use 0.2 for deterministic tasks (classification/extraction), higher for creative tasks. */
+  temperature = 0.2
 ): Promise<string> => {
   // Mock mode: return shape-appropriate JSON for local dev
   if (process.env.BEDROCK_MOCK === "1" || process.env.BEDROCK_MOCK === "true") {
@@ -126,7 +128,7 @@ export const invokeA2AModel = async (
       max_tokens: maxTokens,
       system: systemPrompt,
       messages: [{ role: "user", content: userPrompt }],
-      temperature: 0.2,
+      temperature,
     });
 
     const command = new InvokeModelCommandCtor({
