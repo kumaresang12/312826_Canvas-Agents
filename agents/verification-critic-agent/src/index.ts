@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import path from "path";
-import { BaseAgentServer, requireInputFields } from "../../shared/base-agent";
-import { invokeA2AModel, parseJsonFromLLM, warmupA2AModel } from "../../shared/bedrock";
+import { BaseAgentServer, requireInputFields } from "../../../shared/base-agent";
+import { invokeA2AModel, parseJsonFromLLM, warmupA2AModel } from "../../../shared/bedrock";
 import {
   AgentCard,
   BusinessSemanticsArtifacts,
@@ -11,9 +11,14 @@ import {
   RuntimeBehaviorArtifacts,
   StaticCodeAnalysisArtifacts,
   VerificationCriticArtifacts,
-} from "../../shared/contracts";
+} from "../../../shared/contracts";
 
-dotenv.config({ path: path.resolve(__dirname, "../../../../.env") });
+const envPaths = [
+  path.resolve(__dirname, "../../../../.env"),
+  path.resolve(__dirname, "../../../.env"),
+  path.resolve(__dirname, "../../.env"),
+];
+for (const p of envPaths) { const r = dotenv.config({ path: p }); if (!r.error) break; }
 
 const card: AgentCard = {
   name: "verification-critic-agent",
@@ -23,7 +28,7 @@ const card: AgentCard = {
 };
 
 const PLACEHOLDER_STATE_PATTERN = /previous|unknown|state\s*\d+|step\s*\d+/i;
-const INTEGRATION_PATTERN = /integration|external|stripe|oauth|firebase|twilio|sendgrid|payment|identity provider|notification service/i;
+const INTEGRATION_PATTERN = /integration|external|stripe|oauth|firebase|twilio|sendgrid|payment|identity provider|notification service|redis|kafka|rabbitmq|sqs|elasticsearch|openai|bedrock|s3|database/i;
 const WORKFLOW_PATTERN = /workflow|lifecycle|state transition|end-to-end flow/i;
 const STRONG_WORKFLOW_PATTERN = /comprehensive workflow|complete workflow|robust workflow|full lifecycle/i;
 const TECHNICAL_TERM_PATTERN = /component|service|controller|route|handler|module|class|function|api|endpoint/i;
@@ -48,22 +53,22 @@ const extractScoreContext = (
 ): ScoringContext => {
   // Backend API presence
   const hasBackendApi = (staticResult.apiCatalog || []).length > 0;
-  const frontendServiceCalls = (staticResult.serviceHttpSummary || []).filter((s) => s.usesHttpClient);
+  const frontendServiceCalls = (staticResult.serviceHttpSummary || []).filter((s: { usesHttpClient?: boolean }) => s.usesHttpClient);
   const isFrontendHeavy = !hasBackendApi && frontendServiceCalls.length > 0;
 
   // Strong flows: route + component + service method all confirmed
   const flows = runtime.technicalSequenceFlows || [];
   const strongFlows = flows.filter(
-    (f) => f.routeConfirmed && f.componentConfirmed && (f.serviceMethodsConfirmed || []).length > 0
+    (f: { routeConfirmed?: boolean; componentConfirmed?: boolean; serviceMethodsConfirmed?: string[] }) => f.routeConfirmed && f.componentConfirmed && (f.serviceMethodsConfirmed || []).length > 0
   );
   const hasStrongFlows = strongFlows.length > 0;
   const hasWeakFlows = flows.length > 0 && !hasStrongFlows;
 
   // Lifecycle evidence
   const workflowTransitions = runtime.workflowStateTransitions || [];
-  const meaningfulTransitions = workflowTransitions.flatMap((wf) =>
+  const meaningfulTransitions = workflowTransitions.flatMap((wf: { transitions?: Array<{ from: string; to: string }> }) =>
     (wf.transitions || []).filter(
-      (t) =>
+      (t: { from: string; to: string }) =>
         !PLACEHOLDER_STATE_PATTERN.test(t.from) &&
         !PLACEHOLDER_STATE_PATTERN.test(t.to) &&
         t.from.trim().toLowerCase() !== t.to.trim().toLowerCase()
@@ -71,33 +76,33 @@ const extractScoreContext = (
   );
   const stateTransitions = runtime.stateTransitions || [];
   const weakStateTransitions = stateTransitions.filter(
-    (t) => PLACEHOLDER_STATE_PATTERN.test(t.state) || PLACEHOLDER_STATE_PATTERN.test(t.transition)
+    (t: { state: string; transition: string }) => PLACEHOLDER_STATE_PATTERN.test(t.state) || PLACEHOLDER_STATE_PATTERN.test(t.transition)
   );
   const hasWeakStateEvidence =
     (workflowTransitions.length > 0 && meaningfulTransitions.length < 2) ||
     (workflowTransitions.length === 0 && stateTransitions.length > 0 && weakStateTransitions.length > 0);
 
   // Domain model presence and quality
-  const domainDiagram = (diagrams.diagrams || []).find((d) => d.type === "domain-model");
+  const domainDiagram = (diagrams.diagrams || []).find((d: { type: string; mermaid?: string; description?: string; evidence?: string[] }) => d.type === "domain-model");
   const hasDomainModel = !!domainDiagram;
   const mermaidLines = domainDiagram ? (domainDiagram.mermaid || "").split("\n") : [];
-  const entityCount = mermaidLines.filter((line) => /^\s*class\s+/.test(line)).length;
-  const relationCount = mermaidLines.filter((line) => /-->/.test(line)).length;
+  const entityCount = mermaidLines.filter((line: string) => /^\s*class\s+/.test(line)).length;
+  const relationCount = mermaidLines.filter((line: string) => /-->/.test(line)).length;
   const domainModelIsShallow = hasDomainModel && (entityCount < 3 || relationCount === 0);
 
   // Diagram evidence quality
-  const diagramsWithInferredOnly = (diagrams.diagrams || []).filter((d) => {
-    const inferredCount = (d.evidence || []).filter((e) => /inferred|signal-entity/i.test(e)).length;
-    const explicitCount = (d.evidence || []).filter((e) => /route:confirmed|component:confirmed|serviceMethod:|model-file-entity|relation:/i.test(e)).length;
+  const diagramsWithInferredOnly = (diagrams.diagrams || []).filter((d: { evidence?: string[] }) => {
+    const inferredCount = (d.evidence || []).filter((e: string) => /inferred|signal-entity/i.test(e)).length;
+    const explicitCount = (d.evidence || []).filter((e: string) => /route:confirmed|component:confirmed|serviceMethod:|model-file-entity|relation:/i.test(e)).length;
     return inferredCount > 0 && explicitCount === 0;
   });
   const diagramsRelieOnInferred = diagramsWithInferredOnly.length > 0;
 
   // Integration support
-  const serviceSupport = (staticResult.serviceHttpSummary || []).some((s) => s.usesHttpClient && s.urlPathEvidenceFound);
-  const snippetSupport = (staticResult.notableSnippets || []).some((s) =>
+  const serviceSupport = (staticResult.serviceHttpSummary || []).some((s: { usesHttpClient?: boolean; urlPathEvidenceFound?: boolean }) => s.usesHttpClient && s.urlPathEvidenceFound);
+  const snippetSupport = (staticResult.notableSnippets || []).some((s: Record<string, unknown>) =>
     /https?:\/\/|process\.env\.[a-z0-9_]*(api|base|url)|stripe|oauth|auth0|firebase|twilio|sendgrid|mailgun|smtp|redis|kafka|rabbitmq|sqs/i.test(
-      `${s.file} ${s.snippet}`
+      `${s.file || ""} ${s.snippet || ""}`
     )
   );
   const hasExplicitIntegrationSupport = serviceSupport || snippetSupport;
@@ -220,7 +225,7 @@ const verifyOutputs = async (input: Record<string, unknown>): Promise<Verificati
     contradictions.add("Documentation claims comprehensive workflows but runtime evidence is weak");
   }
 
-  const integrationInDiagrams = (diagrams.diagrams || []).some((d) =>
+  const integrationInDiagrams = (diagrams.diagrams || []).some((d: { description?: string; mermaid?: string }) =>
     INTEGRATION_PATTERN.test(`${d.description} ${d.mermaid}`.toLowerCase())
   );
   if (integrationInDiagrams && !context.hasExplicitIntegrationSupport) {
@@ -233,11 +238,11 @@ const verifyOutputs = async (input: Record<string, unknown>): Promise<Verificati
     contradictions.add("Business capabilities are broad but domain entity evidence is weak");
   }
 
-  const hasWorkflowStateDiagram = (diagrams.diagrams || []).some((d) => d.type === "workflow-state");
-  const meaningfulTransitions = (runtime.workflowStateTransitions || [])
-    .flatMap((wf) => wf.transitions || [])
-    .filter((t) => !PLACEHOLDER_STATE_PATTERN.test(t.from) && !PLACEHOLDER_STATE_PATTERN.test(t.to));
-  if (hasWorkflowStateDiagram && meaningfulTransitions.length < 2) {
+  const hasWorkflowStateDiagram = (diagrams.diagrams || []).some((d: { type: string }) => d.type === "workflow-state");
+  const contradictionTransitions = (runtime.workflowStateTransitions || [])
+    .flatMap((wf: { transitions?: Array<{ from: string; to: string }> }) => wf.transitions || [])
+    .filter((t: { from: string; to: string }) => !PLACEHOLDER_STATE_PATTERN.test(t.from) && !PLACEHOLDER_STATE_PATTERN.test(t.to));
+  if (hasWorkflowStateDiagram && contradictionTransitions.length < 2) {
     contradictions.add("Workflow-state diagram exists without real lifecycle transition evidence");
   }
 
@@ -251,13 +256,32 @@ const verifyOutputs = async (input: Record<string, unknown>): Promise<Verificati
     issues.add("State transition evidence is weak and does not establish a reliable lifecycle");
   }
 
-  const technicalCaps = (business.businessCapabilities || []).filter((c) => TECHNICAL_TERM_PATTERN.test(c));
+  const technicalCaps = (business.businessCapabilities || []).filter((c: string) => TECHNICAL_TERM_PATTERN.test(c));
   if ((business.businessCapabilities || []).length > 0 && technicalCaps.length >= (business.businessCapabilities || []).length / 2) {
     issues.add("Business capabilities appear technical rather than domain-focused");
   }
 
   if (context.hasDomainModel && context.domainModelIsShallow) {
     issues.add("Domain model is incomplete: missing entities or relationships");
+  }
+
+  // Generated by GitHub Copilot
+  // Multi-language coverage checks
+  const detectedLanguages = ((repo.techStackProfile?.detectedLanguages || []) as Array<{ language: string }>).map((l) => l.language.toLowerCase());
+  const hasMultipleLanguages = detectedLanguages.length > 1;
+  if (hasMultipleLanguages && (runtime.technicalSequenceFlows || []).length < 2) {
+    issues.add(`Multiple languages detected (${detectedLanguages.slice(0, 4).join(", ")}) but few runtime flows inferred — analysis may be incomplete for some languages`);
+  }
+
+  // Check if decorator/annotation patterns were detected for Java/Python/C# repos
+  const hasAnnotationLanguages = detectedLanguages.some((l) => /java|kotlin|python|c#|csharp/.test(l));
+  if (hasAnnotationLanguages && !(staticResult as Record<string, unknown>).decoratorPatterns) {
+    missingCoverage.add("Annotation/decorator patterns not extracted for annotation-heavy languages (Java/Python/C#)");
+  }
+
+  // Check if middleware was detected for backend repos
+  if (context.hasBackendApi && !(runtime as Record<string, unknown>).middlewareChain) {
+    missingCoverage.add("Middleware chain not analyzed — request pipeline behavior may be incomplete");
   }
 
   // ── CONFIDENCE SCORING ──────────────────────────────────────────────────────────
@@ -281,7 +305,7 @@ const verifyOutputs = async (input: Record<string, unknown>): Promise<Verificati
 
   const docSummaryText = (docs.summary || docs.documentationMarkdown || "").slice(0, 1200);
   const claimedCapabilities = (business.businessCapabilities || []).slice(0, 12).join(", ") || "none";
-  const apiEvidence = (staticResult.apiCatalog || []).slice(0, 8).map((a) => `${a.method} ${a.path}`).join(", ") || "none";
+  const apiEvidence = (staticResult.apiCatalog || []).slice(0, 8).map((a: { method: string; path: string }) => `${a.method} ${a.path}`).join(", ") || "none";
   const systemPurpose = business.systemPurpose || "unknown";
   const ruleIssues = [...Array.from(issues), ...Array.from(contradictions)].slice(0, 8).join("; ") || "none";
 
@@ -313,6 +337,108 @@ const verifyOutputs = async (input: Record<string, unknown>): Promise<Verificati
   }
   if (llmCriticParsed?.overallAssessment) llmOverallAssessment = llmCriticParsed.overallAssessment;
 
+  // ── LLM enrichment: Cross-Agent Narrative Consistency ──────────────
+  // Generated by GitHub Copilot
+  /**
+   * Uses LLM to compare narratives produced by different agents (business
+   * semantics vs documentation vs diagrams) for consistency and alignment.
+   */
+  let llmConsistencyIssues: string[] | undefined;
+  let llmRemediationSuggestions: string[] | undefined;
+  {
+    const businessPurpose = business.systemPurpose || "unknown";
+    const docExcerpt = (docs.summary || "").slice(0, 500);
+    const diagramTypes = (diagrams.diagrams || []).map((d: Record<string, unknown>) => `${d.type}: ${String(d.description || "").slice(0, 80)}`).join("; ") || "none";
+    const runtimeFlowNames = (runtime.technicalSequenceFlows || []).slice(0, 6).map((f: Record<string, unknown>) => f.name).join(", ") || "none";
+    const refinedCaps = ((business.llmRefinedCapabilities as string[] | undefined) || business.businessCapabilities || []).slice(0, 8).join(", ") || "none";
+
+    const consistencyPrompt = [
+      "Review the following outputs from multiple analysis agents for cross-agent consistency:",
+      "",
+      `Business Semantics Agent:`,
+      `  System purpose: ${businessPurpose}`,
+      `  Capabilities: ${refinedCaps}`,
+      "",
+      `Documentation Agent:`,
+      `  Summary: ${docExcerpt || "none"}`,
+      "",
+      `Diagram Agent:`,
+      `  Diagrams: ${diagramTypes}`,
+      "",
+      `Runtime Agent:`,
+      `  Flows: ${runtimeFlowNames}`,
+      "",
+      "Tasks:",
+      "1. Identify up to 5 inconsistencies where agents contradict each other.",
+      "2. Suggest up to 3 specific remediation actions to improve output quality.",
+      "",
+      "Return raw JSON only (no markdown fences):",
+      `{ "consistencyIssues": ["<issue1>"], "suggestions": ["<suggestion1>"] }`,
+    ].join("\n");
+
+    try {
+      const consistencyRaw = await invokeA2AModel(
+        "You are a holistic review analyst. Compare outputs from multiple software analysis agents for cross-agent narrative consistency.",
+        consistencyPrompt,
+        600
+      );
+      const consistencyParsed = parseJsonFromLLM<{ consistencyIssues?: string[]; suggestions?: string[] }>(consistencyRaw);
+      if (Array.isArray(consistencyParsed?.consistencyIssues) && consistencyParsed.consistencyIssues.length > 0) {
+        llmConsistencyIssues = consistencyParsed.consistencyIssues;
+      }
+      if (Array.isArray(consistencyParsed?.suggestions) && consistencyParsed.suggestions.length > 0) {
+        llmRemediationSuggestions = consistencyParsed.suggestions;
+      }
+    } catch (e) {
+      console.error("[verification-critic] LLM cross-agent consistency check failed:", e);
+    }
+  }
+
+  // ── LLM enrichment: Deep Documentation Quality Review ──────────────
+  // Generated by GitHub Copilot
+  /**
+   * Uses LLM to perform a deep quality review of the generated documentation
+   * checking for completeness, accuracy, and professional quality.
+   */
+  let llmDocQualityScore: number | undefined;
+  let llmDocQualityFeedback: string[] | undefined;
+  {
+    const fullDocExcerpt = (docs.documentationMarkdown || docs.summary || "").slice(0, 3000);
+    if (fullDocExcerpt.length > 100) {
+      const docQualityPrompt = [
+        "Review the following auto-generated software documentation for quality:",
+        "",
+        fullDocExcerpt,
+        "",
+        "Assess on these criteria (1-10 each):",
+        "1. Completeness: Does it cover all major aspects?",
+        "2. Accuracy: Are claims grounded in evidence?",
+        "3. Clarity: Is it readable by non-technical stakeholders?",
+        "4. Actionability: Does it help decision-making?",
+        "",
+        "Return raw JSON only (no markdown fences):",
+        `{ "overallAssessment": "<overall score 1-10>", "semanticIssues": ["<feedback1>", "<feedback2>"] }`,
+      ].join("\n");
+
+      try {
+        const docQualityRaw = await invokeA2AModel(
+          "You are a documentation quality critic. Score and review auto-generated software documentation for professional standards.",
+          docQualityPrompt,
+          500
+        );
+        const docQualityParsed = parseJsonFromLLM<{ overallAssessment?: string; semanticIssues?: string[] }>(docQualityRaw);
+        if (docQualityParsed?.overallAssessment != null) {
+          const assessmentStr = String(docQualityParsed.overallAssessment);
+          const scoreMatch = assessmentStr.match(/\d+/);
+          if (scoreMatch) llmDocQualityScore = parseInt(scoreMatch[0], 10);
+        }
+        if (Array.isArray(docQualityParsed?.semanticIssues)) llmDocQualityFeedback = docQualityParsed.semanticIssues;
+      } catch (e) {
+        console.error("[verification-critic] LLM doc quality review failed:", e);
+      }
+    }
+  }
+
   return {
     confidenceScore,
     issues: Array.from(issues),
@@ -321,6 +447,10 @@ const verifyOutputs = async (input: Record<string, unknown>): Promise<Verificati
     missingCoverage: Array.from(missingCoverage),
     llmSemanticIssues,
     llmOverallAssessment,
+    llmConsistencyIssues,
+    llmRemediationSuggestions,
+    llmDocQualityScore,
+    llmDocQualityFeedback,
   };
 };
 
