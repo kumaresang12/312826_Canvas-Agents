@@ -20,6 +20,11 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 4202
+          envFrom:
+            - configMapRef:
+                name: ih-agent-config
+            - secretRef:
+                name: ih-agent-secrets
 ---
 apiVersion: v1
 kind: Service

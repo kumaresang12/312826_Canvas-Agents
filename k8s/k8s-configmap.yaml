@@ -4,6 +4,8 @@ metadata:
   name: ih-agent-config
   namespace: ih-agent
 data:
+  AWS_REGION: "us-east-1"
+  BEDROCK_MODEL_ID: "us.anthropic.claude-haiku-4-5-20251001-v1:0"
   ORCHESTRATOR_PORT: "4100"
   REPOSITORY_INGESTION_URL: "http://repository-ingestion-agent:4201"
   STATIC_CODE_ANALYSIS_URL: "http://static-code-analysis-agent:4202"

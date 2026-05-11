@@ -23,6 +23,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: ih-agent-config
+            - secretRef:
+                name: ih-agent-secrets
 ---
 apiVersion: v1
 kind: Service
