@@ -1,0 +1,23 @@
+{
+  "build_id": "build-82530235",
+  "agent_id": "82530235-3fc9-48ca-889f-1bc76a6efac2",
+  "agent_name": "WSER",
+  "display_name": "WSER",
+  "description": "list",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 39443,
+  "created_at": "2026-05-12T11:09:49.538329+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
