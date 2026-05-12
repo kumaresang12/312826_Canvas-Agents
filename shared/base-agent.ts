@@ -35,7 +35,7 @@ export class BaseAgentServer {
   private readonly handlers = new Map<string, TaskHandler>();
   private readonly tasks = new Map<string, TaskRecord>();
 
-  constructor(private readonly card: AgentCard) {}
+  constructor(private readonly card: AgentCard) { }
 
   /** Registers a handler for a task supported by this agent. */
   registerTask(taskName: string, handler: TaskHandler): void {
@@ -78,8 +78,13 @@ export class BaseAgentServer {
           };
           this.tasks.set(taskId, taskRecord);
 
+          console.log(`[${this.card.name}] ▶ Task START: task=${taskName} taskId=${taskId}`);
+          const taskStartTime = Date.now();
+
           void handler(input)
             .then((artifacts) => {
+              const durationMs = Date.now() - taskStartTime;
+              console.log(`[${this.card.name}] ✓ Task COMPLETED: task=${taskName} taskId=${taskId} duration=${durationMs}ms artifactKeys=[${Object.keys(artifacts).join(", ")}]`);
               this.tasks.set(taskId, {
                 ...taskRecord,
                 status: "completed",
@@ -88,7 +93,11 @@ export class BaseAgentServer {
               });
             })
             .catch((error: unknown) => {
+              const durationMs = Date.now() - taskStartTime;
               const message = error instanceof Error ? error.message : String(error ?? "unknown task failure");
+              const stack = error instanceof Error ? error.stack : undefined;
+              console.error(`[${this.card.name}] ✗ Task FAILED: task=${taskName} taskId=${taskId} duration=${durationMs}ms error=${message}`);
+              if (stack) console.error(`[${this.card.name}]   stack: ${stack}`);
               this.tasks.set(taskId, {
                 ...taskRecord,
                 status: "failed",

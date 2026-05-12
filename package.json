@@ -8,5 +8,8 @@
     "dev:orchestrator": "npm run dev --prefix orchestrator",
     "dev:agents": "npm run dev --prefix agents/repository-ingestion-agent",
     "dev": "echo 'Run each service in separate terminals using README instructions'"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1045.0"
   }
 }

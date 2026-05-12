@@ -149,7 +149,13 @@ export const invokeA2AModel = async (
       return defaultJsonResponse(systemPrompt);
     }
 
-    console.log(`[bedrock] SUCCESS | model: ${modelId} | input_tokens: ${responseBody?.usage?.input_tokens ?? "?"} | output_tokens: ${responseBody?.usage?.output_tokens ?? "?"} | response length: ${text.length} chars`);
+    console.log(`[bedrock] SUCCESS | model: ${modelId} | input_tokens: ${responseBody?.usage?.input_tokens ?? "?"} | output_tokens: ${responseBody?.usage?.output_tokens ?? "?"} | response length: ${text.length} chars | stop_reason: ${responseBody?.stop_reason ?? "?"}`);
+
+    // Warn if output was truncated due to max_tokens limit
+    if (responseBody?.stop_reason === "max_tokens") {
+      console.warn(`[bedrock] ⚠ OUTPUT TRUNCATED — stop_reason=max_tokens | maxTokens=${maxTokens} | output_tokens=${responseBody?.usage?.output_tokens ?? "?"} | This may cause JSON parse failures downstream. Consider increasing maxTokens for this call.`);
+    }
+
     lastBedrockError = null;
     return text;
   } catch (err: unknown) {

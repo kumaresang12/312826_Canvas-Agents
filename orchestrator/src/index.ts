@@ -1257,9 +1257,12 @@ const SUBMIT_TASK_RETRIES = 3;
 const SUBMIT_TASK_RETRY_DELAY_MS = 750;
 
 const submitTask = async (url: string, taskName: string, input: Record<string, unknown>, runId?: string): Promise<string> => {
+  const runTag = runId ? `[${runId.slice(0, 8)}]` : "";
+  console.log(`[orchestrator]${runTag} submitTask → POST ${url}/tasks  task=${taskName}`);
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= SUBMIT_TASK_RETRIES; attempt += 1) {
     try {
+      console.log(`[orchestrator]${runTag} submitTask attempt ${attempt}/${SUBMIT_TASK_RETRIES} → ${url}`);
       const response = await fetch(`${url}/tasks`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -1269,13 +1272,17 @@ const submitTask = async (url: string, taskName: string, input: Record<string, u
 
       if (!response.ok) {
         const body = await response.text();
+        console.error(`[orchestrator]${runTag} submitTask FAILED ${url} → HTTP ${response.status}: ${body.slice(0, 500)}`);
         throw new Error(`Task submission failed for ${url}: ${response.status} ${body}`);
       }
 
       const task = (await response.json()) as TaskResponse;
+      console.log(`[orchestrator]${runTag} submitTask OK → taskId=${task.taskId} url=${url}`);
       return task.taskId;
     } catch (error) {
       lastError = error;
+      const errMsg = error instanceof Error ? error.message : String(error);
+      console.warn(`[orchestrator]${runTag} submitTask attempt ${attempt} error → ${url}: ${errMsg}`);
       if (attempt < SUBMIT_TASK_RETRIES) {
         await sleep(SUBMIT_TASK_RETRY_DELAY_MS * attempt);
         continue;
@@ -1293,6 +1300,8 @@ const pollTask = async (url: string, taskId: string): Promise<TaskResponse> => {
   const minDelayMs = 2_000;
   const maxDelayMs = 15_000;
 
+  console.log(`[orchestrator] pollTask start → taskId=${taskId} url=${url} maxAttempts=${maxAttempts}`);
+
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const response = await fetch(`${url}/tasks/${taskId}`, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -1300,18 +1309,29 @@ const pollTask = async (url: string, taskId: string): Promise<TaskResponse> => {
 
     if (!response.ok) {
       const body = await response.text();
+      console.error(`[orchestrator] pollTask FAILED → taskId=${taskId} url=${url} HTTP ${response.status}: ${body.slice(0, 500)}`);
       throw new Error(`Task polling failed for ${url}: ${response.status} ${body}`);
     }
 
     const task = (await response.json()) as TaskResponse;
-    if (task.status === "completed") return task;
-    if (task.status === "failed") throw new Error(task.error || `Task ${taskId} failed on ${url}`);
+    if (task.status === "completed") {
+      console.log(`[orchestrator] pollTask COMPLETED → taskId=${taskId} url=${url} after ${attempt + 1} polls`);
+      return task;
+    }
+    if (task.status === "failed") {
+      console.error(`[orchestrator] pollTask agent FAILED → taskId=${taskId} url=${url} error: ${task.error || "(no error message)"}`);
+      throw new Error(task.error || `Task ${taskId} failed on ${url}`);
+    }
 
     // Exponential backoff: 2s, 4s, 8s, ... capped at 15s
     const delay = Math.min(minDelayMs * 2 ** attempt, maxDelayMs);
+    if (attempt % 10 === 0) {
+      console.log(`[orchestrator] pollTask waiting → taskId=${taskId} url=${url} attempt=${attempt + 1}/${maxAttempts} status=${task.status} nextDelay=${delay}ms`);
+    }
     await sleep(delay);
   }
 
+  console.error(`[orchestrator] pollTask TIMED OUT → taskId=${taskId} url=${url} after ${maxAttempts} attempts`);
   throw new Error(`Task ${taskId} timed out on ${url} after ${maxAttempts} attempts`);
 };
 
@@ -1392,10 +1412,15 @@ const buildAgentInput = (step: PlanStepId, context: ExecutionContext): Record<st
 
 const executePlanStep = async (step: PlanStepId, context: ExecutionContext, runId: string): Promise<Record<string, unknown>> => {
   const config = agentConfig[step];
+  const runTag = `[${runId.slice(0, 8)}]`;
+  console.log(`[orchestrator]${runTag} ▶ executePlanStep START → step=${step} url=${config.url} task=${config.taskName}`);
   const payload = buildAgentInput(step, context);
+  console.log(`[orchestrator]${runTag}   payload keys: [${Object.keys(payload).join(", ")}]`);
   const taskId = await submitTask(config.url, config.taskName, payload, runId);
   const taskResult = await pollTask(config.url, taskId);
-  return (taskResult.artifacts || {}) as Record<string, unknown>;
+  const artifacts = (taskResult.artifacts || {}) as Record<string, unknown>;
+  console.log(`[orchestrator]${runTag} ✓ executePlanStep DONE → step=${step} artifact keys: [${Object.keys(artifacts).join(", ")}]`);
+  return artifacts;
 };
 
 const mapStepToArtifactKey = (step: PlanStepId): keyof ArtifactStore => {
@@ -1782,14 +1807,19 @@ const runPipeline = async (runId: string, request: OrchestratorRunRequest): Prom
   let failedStep: PlanStepId | null = null;
 
   for (const stepId of activePlan) {
+    const runTag = `[${runId.slice(0, 8)}]`;
+    console.log(`[orchestrator]${runTag} ━━━ PIPELINE STEP: ${stepId} ━━━ (plan: [${activePlan.join(" → ")}])`);
     markStep(stepId, { status: "running", startedAt: new Date().toISOString() });
     broadcastToRun(runId, "step:start", { step: stepId, status: "running" });
 
     try {
+      const stepStartTime = Date.now();
       const output = await executePlanStep(stepId, context, runId);
+      const stepDurationMs = Date.now() - stepStartTime;
       const key = mapStepToArtifactKey(stepId);
       context.artifacts[key] = output;
 
+      console.log(`[orchestrator]${runTag} ✓ STEP COMPLETED: ${stepId} → artifact="${key}" duration=${stepDurationMs}ms`);
       markStep(stepId, { status: "completed", completedAt: new Date().toISOString() });
       broadcastToRun(runId, "step:done", { step: stepId, status: "completed" });
 
@@ -1797,10 +1827,17 @@ const runPipeline = async (runId: string, request: OrchestratorRunRequest): Prom
         ingestionCompleted = true;
         const ingestion = context.artifacts.ingestion as Partial<RepositoryIngestionArtifacts> | undefined;
         context.executionHints.repoProfile = inferRepoProfile(ingestion);
+        console.log(`[orchestrator]${runTag} Repo profile: type=${context.executionHints.repoProfile.repositoryType} hasApi=${context.executionHints.repoProfile.hasApiRoutes} hasFrontend=${context.executionHints.repoProfile.hasFrontendSignals}`);
 
         const remaining = activePlan.filter((s) => s !== "repository-ingestion-agent");
         const adaptedRemaining = adaptPlanWithRepoProfile(remaining, ingestion, intent) as PlanStepId[];
         const adaptedFull = ["repository-ingestion-agent", ...adaptedRemaining] as PlanStepId[];
+
+        if (JSON.stringify(activePlan) !== JSON.stringify(adaptedFull)) {
+          console.log(`[orchestrator]${runTag} Plan ADAPTED after ingestion:`);
+          console.log(`[orchestrator]${runTag}   before: [${activePlan.join(" → ")}]`);
+          console.log(`[orchestrator]${runTag}   after:  [${adaptedFull.join(" → ")}]`);
+        }
 
         for (const oldStep of activePlan) {
           if (!adaptedFull.includes(oldStep)) {
@@ -1809,6 +1846,7 @@ const runPipeline = async (runId: string, request: OrchestratorRunRequest): Prom
               completedAt: new Date().toISOString(),
               error: "Skipped by repo-profile-aware plan adaptation",
             });
+            console.log(`[orchestrator]${runTag} Step SKIPPED by plan adaptation: ${oldStep}`);
           }
         }
 
@@ -1818,6 +1856,8 @@ const runPipeline = async (runId: string, request: OrchestratorRunRequest): Prom
     } catch (error) {
       const message = error instanceof Error ? error.message : "Step failed";
       failedStep = stepId;
+
+      console.error(`[orchestrator]${runTag} ✗ STEP FAILED: ${stepId} → ${message}`);
 
       markStep(stepId, {
         status: "failed",
@@ -1895,6 +1935,17 @@ const runPipeline = async (runId: string, request: OrchestratorRunRequest): Prom
   } else {
     record.status = "failed";
   }
+
+  // Pipeline summary log
+  const completedSteps = record.steps.filter((s) => s.status === "completed").map((s) => s.step);
+  const failedSteps = record.steps.filter((s) => s.status === "failed").map((s) => s.step);
+  const skippedSteps = record.steps.filter((s) => s.status === "skipped").map((s) => s.step);
+  console.log(`[orchestrator][${runId.slice(0, 8)}] ━━━ PIPELINE ${record.status.toUpperCase()} ━━━`);
+  console.log(`[orchestrator][${runId.slice(0, 8)}]   completed: [${completedSteps.join(", ")}]`);
+  if (failedSteps.length > 0) console.log(`[orchestrator][${runId.slice(0, 8)}]   failed:    [${failedSteps.join(", ")}]`);
+  if (skippedSteps.length > 0) console.log(`[orchestrator][${runId.slice(0, 8)}]   skipped:   [${skippedSteps.join(", ")}]`);
+  console.log(`[orchestrator][${runId.slice(0, 8)}]   artifacts: [${Object.keys(context.artifacts).join(", ")}]`);
+  if (context.errors.length > 0) console.log(`[orchestrator][${runId.slice(0, 8)}]   errors:    ${context.errors.map((e) => `${e.step}: ${e.message}`).join(" | ")}`);
 
   record.outputDir = path.join(runsOutputRoot, runId);
   record.markdownFiles = persistRunMarkdownArtifacts(

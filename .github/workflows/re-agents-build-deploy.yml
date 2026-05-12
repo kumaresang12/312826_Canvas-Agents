@@ -311,9 +311,10 @@ jobs:
     secrets: inherit
 
   # ===========================================================================
-  # PHASE 2 — SEQUENTIAL DEPLOYS
+  # PHASE 2 — PARALLEL DEPLOYS
   # Waits for ALL phase 1 builds before starting.
-  # Each job: rebuild (same SHA → ECR no-op) + deploy its own k8s subfolder.
+  # All 7 agent deploys run IN PARALLEL — each targets its own k8s/<service>/
+  # subfolder so there are no kustomize or kubectl conflicts.
   # Orchestrator deploys LAST after all agents are healthy.
   # ===========================================================================
 
@@ -352,7 +353,14 @@ jobs:
 
   deploy-static-code-analysis-agent:
     name: "[Deploy] Static Code Analysis Agent"
-    needs: [deploy-repository-ingestion-agent]
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -378,7 +386,14 @@ jobs:
 
   deploy-runtime-behavior-inference-agent:
     name: "[Deploy] Runtime Behavior Inference Agent"
-    needs: [deploy-static-code-analysis-agent]
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -404,7 +419,14 @@ jobs:
 
   deploy-business-semantics-agent:
     name: "[Deploy] Business Semantics Agent"
-    needs: [deploy-runtime-behavior-inference-agent]
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -430,7 +452,14 @@ jobs:
 
   deploy-documentation-synthesis-agent:
     name: "[Deploy] Documentation Synthesis Agent"
-    needs: [deploy-business-semantics-agent]
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -456,7 +485,14 @@ jobs:
 
   deploy-diagram-generation-agent:
     name: "[Deploy] Diagram Generation Agent"
-    needs: [deploy-documentation-synthesis-agent]
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -482,7 +518,14 @@ jobs:
 
   deploy-verification-critic-agent:
     name: "[Deploy] Verification Critic Agent"
-    needs: [deploy-diagram-generation-agent]
+    needs:
+      - build-repository-ingestion-agent
+      - build-static-code-analysis-agent
+      - build-runtime-behavior-inference-agent
+      - build-business-semantics-agent
+      - build-documentation-synthesis-agent
+      - build-diagram-generation-agent
+      - build-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -512,7 +555,14 @@ jobs:
   # ──────────────────────────────────────────────────────────────────────────
   deploy-orchestrator:
     name: "[Deploy] Orchestrator (last)"
-    needs: [deploy-verification-critic-agent]
+    needs:
+      - deploy-repository-ingestion-agent
+      - deploy-static-code-analysis-agent
+      - deploy-runtime-behavior-inference-agent
+      - deploy-business-semantics-agent
+      - deploy-documentation-synthesis-agent
+      - deploy-diagram-generation-agent
+      - deploy-verification-critic-agent
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
