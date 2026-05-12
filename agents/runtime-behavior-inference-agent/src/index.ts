@@ -3,7 +3,7 @@ import path from "path";
 import { BaseAgentServer, requireInputFields } from "../../../shared/base-agent";
 import { invokeA2AModel, parseJsonFromLLM, warmupA2AModel } from "../../../shared/bedrock";
 import { AgentCard, MiddlewareChainEntry, RuntimeBehaviorArtifacts, StaticCodeAnalysisArtifacts } from "../../../shared/contracts";
-import { relativePath, safeReadText, walkFiles } from "../../../shared/repo-utils";
+import { cloneOrUseRepo, relativePath, safeReadText, startRepoCleanup, walkFiles } from "../../../shared/repo-utils";
 
 const envPaths = [
   path.resolve(__dirname, "../../../../.env"),
@@ -1603,7 +1603,14 @@ const inferRuntimeBehavior = async (input: Record<string, unknown>): Promise<Run
   requireInputFields(input, ["repoPath"]);
   await warmupA2AModel();
 
-  const repoPath = String(input.repoPath);
+  // Clone the repo locally if the path from the ingestion agent doesn't exist on this pod
+  let repoPath = String(input.repoPath);
+  const fs = await import("fs");
+  if (!fs.existsSync(repoPath) && input.repoUrl) {
+    console.log(`[runtime-behavior] repoPath "${repoPath}" not found locally — cloning from ${input.repoUrl}`);
+    repoPath = await cloneOrUseRepo(String(input.repoUrl), input.branch ? String(input.branch) : undefined, input.token ? String(input.token) : undefined);
+    console.log(`[runtime-behavior] Cloned repo to ${repoPath}`);
+  }
 
   const staticResult = (input.staticCodeAnalysis || {}) as StaticCodeAnalysisArtifacts;
   const dependencyGraph = Array.isArray(staticResult.dependencyGraph) ? staticResult.dependencyGraph : [];
@@ -1818,6 +1825,7 @@ const inferRuntimeBehavior = async (input: Record<string, unknown>): Promise<Run
 };
 
 const server = new BaseAgentServer(card);
+startRepoCleanup();
 server.registerTask("infer_runtime_behavior", inferRuntimeBehavior as (input: Record<string, unknown>) => Promise<Record<string, unknown>>);
 
 const port = Number(process.env.PORT || 4203);

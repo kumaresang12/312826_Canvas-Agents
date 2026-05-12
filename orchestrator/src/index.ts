@@ -1356,6 +1356,9 @@ const buildAgentInput = (step: PlanStepId, context: ExecutionContext): Record<st
       return {
         repoPath: ingestion?.repoPath,
         repoPaths,
+        repoUrl: request.repoUrl,
+        branch: request.branch,
+        token: request.token,
         repositoryIngestion: artifacts.ingestion,
       };
     }
@@ -1365,6 +1368,9 @@ const buildAgentInput = (step: PlanStepId, context: ExecutionContext): Record<st
       return {
         repoPath: ingestion?.repoPath,
         repoPaths: ingestion?.repositories?.map((r) => ({ repoPath: r.repoPath, repoName: r.repoName, role: r.role })),
+        repoUrl: request.repoUrl,
+        branch: request.branch,
+        token: request.token,
         staticCodeAnalysis: artifacts.staticAnalysis,
       };
     }

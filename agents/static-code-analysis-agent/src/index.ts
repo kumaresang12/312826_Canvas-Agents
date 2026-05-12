@@ -3,7 +3,7 @@ import path from "path";
 import { BaseAgentServer, requireInputFields } from "../../../shared/base-agent";
 import { invokeA2AModel, parseJsonFromLLM, warmupA2AModel } from "../../../shared/bedrock";
 import { AgentCard, ApiMatch, CrossRepoApiMatch, DecoratorAnnotation, StaticCodeAnalysisArtifacts } from "../../../shared/contracts";
-import { relativePath, safeReadText, walkFiles } from "../../../shared/repo-utils";
+import { cloneOrUseRepo, relativePath, safeReadText, startRepoCleanup, walkFiles } from "../../../shared/repo-utils";
 
 const envPaths = [
   path.resolve(__dirname, "../../../../.env"),
@@ -1464,11 +1464,25 @@ const analyzeStaticCode = async (input: Record<string, unknown>): Promise<Static
   requireInputFields(input, ["repoPath"]);
   await warmupA2AModel();
 
+  // Clone the repo locally if the path from the ingestion agent doesn't exist on this pod
+  const fs = await import("fs");
+  let primaryRepoPath = String(input.repoPath);
+  if (!fs.existsSync(primaryRepoPath) && input.repoUrl) {
+    console.log(`[static-code-analysis] repoPath "${primaryRepoPath}" not found locally — cloning from ${input.repoUrl}`);
+    primaryRepoPath = await cloneOrUseRepo(String(input.repoUrl), input.branch ? String(input.branch) : undefined, input.token ? String(input.token) : undefined);
+    console.log(`[static-code-analysis] Cloned repo to ${primaryRepoPath}`);
+  }
+
   // Multi-repo mode: repoPaths[] contains one entry per repo with role info
   type RepoPathEntry = { repoPath?: string; repoName?: string; role?: string };
   const repoPaths = Array.isArray(input.repoPaths)
     ? (input.repoPaths as RepoPathEntry[]).filter((r) => r?.repoPath)
-    : [{ repoPath: String(input.repoPath), repoName: undefined, role: undefined }];
+    : [{ repoPath: primaryRepoPath, repoName: undefined, role: undefined }];
+
+  // For single-repo, override with the local clone path
+  if (repoPaths.length === 1) {
+    repoPaths[0].repoPath = primaryRepoPath;
+  }
 
   if (repoPaths.length === 1) {
     // Single-repo: run existing full analysis unchanged
@@ -1532,6 +1546,7 @@ const analyzeStaticCode = async (input: Record<string, unknown>): Promise<Static
 };
 
 const server = new BaseAgentServer(card);
+startRepoCleanup();
 server.registerTask("analyze_static_code", analyzeStaticCode as (input: Record<string, unknown>) => Promise<Record<string, unknown>>);
 
 const port = Number(process.env.PORT || 4202);
