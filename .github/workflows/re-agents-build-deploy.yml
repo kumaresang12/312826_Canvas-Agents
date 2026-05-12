@@ -76,6 +76,12 @@ on:
         type: boolean
         default: false
 
+      no-cache:
+        description: "Force fresh Docker build (clears ECR layer cache for all agents)"
+        required: false
+        type: boolean
+        default: false
+
 permissions:
   contents: write
   id-token: write
@@ -83,12 +89,51 @@ permissions:
 
 jobs:
   # ===========================================================================
+  # PRE-PHASE — Clear ECR registry cache so Docker BuildKit does a fresh
+  # compile instead of reusing a cached :cache layer from a previous run.
+  # Only runs when no-cache: true is selected at dispatch.
+  # Skipped jobs still satisfy `needs:`, so build jobs always proceed.
+  # ===========================================================================
+  clear-ecr-cache:
+    name: "[Cache] Clear ECR Build Cache"
+    if: ${{ github.event.inputs.no-cache == 'true' }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'demo01' }}
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Delete :cache tag from all agent ECR repositories
+        run: |
+          for repo in \
+            ih-agent/repository-ingestion-agent \
+            ih-agent/static-code-analysis-agent \
+            ih-agent/runtime-behavior-inference-agent \
+            ih-agent/business-semantics-agent \
+            ih-agent/documentation-synthesis-agent \
+            ih-agent/diagram-generation-agent \
+            ih-agent/verification-critic-agent \
+            ih-agent/orchestrator; do
+            echo "Clearing cache for: $repo"
+            aws ecr batch-delete-image \
+              --region us-east-1 \
+              --repository-name "$repo" \
+              --image-ids imageTag=cache \
+              --output json 2>/dev/null || echo "No cache tag found for $repo (skipping)"
+          done
+
+  # ===========================================================================
   # PHASE 1 — PARALLEL BUILDS (all 7 agents, orchestrator excluded)
   # deploy: false → ECR push only, no EKS interaction
   # ===========================================================================
 
   build-repository-ingestion-agent:
     name: "[Build] Repository Ingestion Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -114,6 +159,7 @@ jobs:
 
   build-static-code-analysis-agent:
     name: "[Build] Static Code Analysis Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -139,6 +185,7 @@ jobs:
 
   build-runtime-behavior-inference-agent:
     name: "[Build] Runtime Behavior Inference Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -164,6 +211,7 @@ jobs:
 
   build-business-semantics-agent:
     name: "[Build] Business Semantics Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -189,6 +237,7 @@ jobs:
 
   build-documentation-synthesis-agent:
     name: "[Build] Documentation Synthesis Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -214,6 +263,7 @@ jobs:
 
   build-diagram-generation-agent:
     name: "[Build] Diagram Generation Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
@@ -239,6 +289,7 @@ jobs:
 
   build-verification-critic-agent:
     name: "[Build] Verification Critic Agent"
+    needs: [clear-ecr-cache]
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
       working-directory: "."
