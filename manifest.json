@@ -1,0 +1,17 @@
+{
+  "agent_id": "43397c00-6602-4bb7-9d33-d9cf995a3799",
+  "agent_name": "Canvas Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-43397c00",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ]
+}
