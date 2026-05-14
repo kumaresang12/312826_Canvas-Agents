@@ -1,0 +1,17 @@
+{
+  "agent_id": "f3e91bb0-976c-4365-9b79-6a995c2fa7b4",
+  "agent_name": "Research Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-f3e91bb0",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ]
+}
