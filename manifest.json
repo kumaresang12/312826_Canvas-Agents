@@ -1,0 +1,16 @@
+{
+  "agent_id": "a7c37895-1f8e-4159-ba6b-77f473d23200",
+  "agent_name": "Flight Booking Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-a7c37895",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
