@@ -1,0 +1,23 @@
+{
+  "build_id": "build-http-1f0283cc",
+  "agent_id": "1f0283cc-ac7e-4cfe-bd8a-cd117319eafa",
+  "agent_name": "Analyst",
+  "display_name": "Analyst",
+  "description": "Create ",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 36759,
+  "created_at": "2026-05-20T03:48:56.146352+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
