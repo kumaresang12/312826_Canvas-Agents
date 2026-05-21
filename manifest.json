@@ -1,0 +1,16 @@
+{
+  "agent_id": "fd294345-5dba-4a4e-8c92-6e440d27531a",
+  "agent_name": "Task Router",
+  "protocol": "a2a",
+  "build_id": "a2a-fd294345",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
