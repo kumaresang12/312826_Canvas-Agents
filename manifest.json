@@ -7,8 +7,8 @@
   "protocol": "http",
   "sdk_provider": null,
   "model": "bedrock-claude-haiku-4-5",
-  "port": 39357,
-  "created_at": "2026-05-21T10:31:54.702093+00:00",
+  "port": 43179,
+  "created_at": "2026-05-21T10:51:30.110691+00:00",
   "status": "built",
   "files": [
     "instructions.md",
@@ -28,7 +28,8 @@
     "similarity_percentage": 60,
     "chunk_limit": 10,
     "ingestion_ids": [
-      "af90c06c-2226-4a40-a76d-a63b97fd7dde"
+      "af90c06c-2226-4a40-a76d-a63b97fd7dde",
+      "f648f72a-9bc4-487b-bb40-c52723cccdc9"
     ],
     "em_token_audience": "enterprise-memory-backend-core"
   }
