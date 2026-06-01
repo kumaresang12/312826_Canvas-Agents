@@ -1,0 +1,16 @@
+{
+  "agent_id": "3e8d8c0d-f63d-47a0-a85a-11a5f62b0eae",
+  "agent_name": "Test1213",
+  "protocol": "a2a",
+  "build_id": "a2a-3e8d8c0d",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
