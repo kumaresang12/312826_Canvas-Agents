@@ -1,0 +1,23 @@
+{
+  "build_id": "build-http-f144c0c8",
+  "agent_id": "f144c0c8-3fb4-4897-8ab5-d48f263a9e36",
+  "agent_name": "Sarah",
+  "display_name": "Sarah",
+  "description": "test",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 50565,
+  "created_at": "2026-06-03T15:29:52.954272+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
