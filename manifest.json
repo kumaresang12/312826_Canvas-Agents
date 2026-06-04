@@ -1,0 +1,16 @@
+{
+  "agent_id": "bda1ba13-bd4a-48db-a64a-32fa60f7e60c",
+  "agent_name": "News Letter",
+  "protocol": "a2a",
+  "build_id": "a2a-bda1ba13",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
