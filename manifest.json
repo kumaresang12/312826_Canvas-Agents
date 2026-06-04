@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-ae9a8030",
+  "agent_id": "ae9a8030-cf1e-4d55-ac1d-a6ebc3a4fb07",
+  "agent_name": "Incident Response Agent",
+  "display_name": "Incident Response Agent",
+  "description": "This agent analyzes IT incidents, ideThis agent analyzes IT incidents, identifies the issue type, assigns priority, and suggests resolution steps. It helps support teams quickly respond to production and system issues.ntifies the issue type, assigns priority, and suggests resolution steps. It helps support teams quickly respond to production and system issues.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 60205,
+  "created_at": "2026-06-04T03:56:27.354187+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "6eb2fdca-c288-4221-b335-db1df26b021c"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
