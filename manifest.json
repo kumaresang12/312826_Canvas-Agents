@@ -3,7 +3,7 @@
   "agent_name": "Research Assistant",
   "protocol": "a2a",
   "build_id": "a2a-cb6bb538",
-  "model": "bedrock-claude-haiku-4-5",
+  "model": "bedrock-claude-sonnet-4-5",
   "files": [
     "instructions.md",
     "agent.py",
