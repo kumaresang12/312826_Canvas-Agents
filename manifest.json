@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-52923eb3",
+  "agent_id": "52923eb3-e3ae-41dc-844b-360377f7b157",
+  "agent_name": "Test1213",
+  "display_name": "Test1213",
+  "description": "test",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 57173,
+  "created_at": "2026-06-05T13:44:16.322349+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "a6968bd3-a79a-4538-997f-150bc8baae31"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
