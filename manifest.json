@@ -1,0 +1,17 @@
+{
+  "agent_id": "c827a6c4-72e4-4893-b9d6-e6b9ae16a4e2",
+  "agent_name": "FAQ Support Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-c827a6c4",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ]
+}
