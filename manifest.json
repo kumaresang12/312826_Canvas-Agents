@@ -1,0 +1,17 @@
+{
+  "agent_id": "79e66c5b-1a9e-460a-83dd-1fcee262977d",
+  "agent_name": "Web Scrapper",
+  "protocol": "a2a",
+  "build_id": "a2a-79e66c5b",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
