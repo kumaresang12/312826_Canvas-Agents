@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-0d8c8832",
+  "agent_id": "0d8c8832-e06e-4f6e-973f-38578910f7fc",
+  "agent_name": "HelpDesk Assistant",
+  "display_name": "HelpDesk Assistant",
+  "description": "HelpDesk Assistant is an AI-powered customer support agent designed to handle common customer service requests quickly and efficiently. It assists users with account-related issues, password resets, login problems, profile updates, order inquiries, and general support questions while providing a smooth self-service experience.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 44243,
+  "created_at": "2026-06-08T01:34:23.312314+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "bc04f7db-a5d3-4dbe-b966-cd93118238d5"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
