@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-cb490bba",
+  "agent_id": "cb490bba-be6f-48f5-b51b-0541a186706a",
+  "agent_name": "Web Scrapper",
+  "display_name": "Web Scrapper",
+  "description": "This is a News Agent for you.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 59615,
+  "created_at": "2026-06-08T15:25:16.876552+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
