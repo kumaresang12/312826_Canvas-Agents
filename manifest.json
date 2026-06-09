@@ -1,0 +1,23 @@
+{
+  "build_id": "build-http-0722f20a",
+  "agent_id": "0722f20a-a08f-4c08-a36e-f193d481f1e9",
+  "agent_name": "News Agent",
+  "display_name": "News Agent",
+  "description": "News",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 50511,
+  "created_at": "2026-06-09T06:02:38.904439+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
