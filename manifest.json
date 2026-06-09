@@ -1,0 +1,23 @@
+{
+  "build_id": "build-http-5407a85a",
+  "agent_id": "5407a85a-7b66-466d-8793-705fd84f2829",
+  "agent_name": "Incident Response Agent-sanity9-jun",
+  "display_name": "Incident Response Agent-sanity9-jun",
+  "description": "This agent analyzes IT incidents, ideThis agent analyzes IT incidents, identifies the issue type, assigns priority, and suggests resolution steps. It helps support teams quickly respond to production and system issues.ntifies the issue type, assigns priority, and suggests resolution steps. It helps support teams quickly respond to production and system issues.\n",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 53923,
+  "created_at": "2026-06-09T04:16:03.406781+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
