@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-317d691c",
+  "agent_id": "317d691c-5a88-4d79-a838-2e76effa4e85",
+  "agent_name": "AI Research Intelligence Agent",
+  "display_name": "AI Research Intelligence Agent",
+  "description": "A research agent that continuously monitors, curates, and synthesizes AI announcements, breakthroughs, product launches, policy updates, and strategic developments. It focuses on insights relevant to IT Services firms and Software Product companies and produces structured, newsletter-ready summaries for leadership and stakeholders.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 37009,
+  "created_at": "2026-06-11T12:29:22.225381+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
