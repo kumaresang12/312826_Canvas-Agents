@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-a4607201",
+  "agent_id": "a4607201-ecd9-463e-9c33-17d77a17aaa6",
+  "agent_name": "Hotel Management Assistant",
+  "display_name": "Hotel Management Assistant",
+  "description": "The Hotel Management Assistant is an AI-powered agent designed to help hotel staff and administrators manage day-to-day hotel operations efficiently. It assists with room reservations, guest check-ins and check-outs, room availability inquiries, booking modifications, billing support, housekeeping coordination, customer service requests, and operational reporting. The agent serves as a virtual front desk and hotel operations assistant, ensuring smooth guest experiences and streamlined hotel management processes.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 51355,
+  "created_at": "2026-06-11T01:53:17.275446+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "f8c938ee-30f6-486e-a2f4-391bc0c5e38a"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
