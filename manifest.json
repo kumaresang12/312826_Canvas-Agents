@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-fd46ec0d",
+  "agent_id": "fd46ec0d-0c20-4673-8c5b-3e6f64626f5c",
+  "agent_name": "Live -News Assistant Agent",
+  "display_name": "Live -News Assistant Agent",
+  "description": "This agent provides summarized news updates across categories such as technology, business, and global events. It presents concise and relevant information to users.\n\n",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 53883,
+  "created_at": "2026-06-11T12:27:11.910983+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
